@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: xl2md - Excel to Markdown コンバーターAPI
+  description: |
+    ExcelファイルをMarkdown形式に変換するWeb API。
+
+    ## 機能
+    - Excelファイルのアップロードと変換
+    - Markdownファイルのダウンロード
+    - ヘルスチェック
+
+    ## 制限事項
+    - 最大ファイルサイズ: 50MB
+    - サポート形式: .xlsx のみ
+    - パスワード保護ファイルは非サポート
+  version: 0.1.0
+  contact:
+    name: xl2md プロジェクト
+servers:
+  - url: http://localhost:5000
+    description: ローカル開発サーバー
+
+tags:
+  - name: conversion
+    description: ファイル変換操作
+  - name: health
+    description: ヘルスチェック
+
+paths:
+  /:
+    get:
+      summary: アップロードフォームを表示
+      description: ExcelファイルをアップロードするためのHTML フォームを表示
+      tags:
+        - conversion
+      responses:
+        '200':
+          description: HTMLページが正常に返される
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /upload:
+    post:
+      summary: Excelファイルをアップロードして変換
+      description: |
+        Excelファイルをアップロードし、Markdown形式に変換してダウンロードを提供する。
+
+        ## 処理フロー
+        1. ファイルのバリデーション（サイズ、形式）
+        2. Excel → Markdown変換
+        3. 空白クリーンアップ
+        4. Markdownファイルとしてダウンロード
+      tags:
+        - conversion
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: アップロードするExcelファイル（.xlsx形式、最大50MB）
+              required:
+                - file
+      responses:
+        '200':
+          description: 変換成功。Markdownファイルを返す
+          headers:
+            Content-Disposition:
+              description: ダウンロードファイル名
+              schema:
+                type: string
+                example: 'attachment; filename="output.md"'
+          content:
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+                example: |
+                  ## Sheet1
+
+                  | 列1 | 列2 | 列3 |
+                  |-----|-----|-----|
+                  | A   | B   | C   |
+                  | 1   | 2   | 3   |
+        '400':
+          description: 不正なリクエスト（ファイルなし、無効な形式など）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                no_file:
+                  summary: ファイルが選択されていない
+                  value:
+                    error: "ファイルが選択されていません"
+                    code: "NO_FILE_SELECTED"
+                invalid_format:
+                  summary: 無効なファイル形式
+                  value:
+                    error: "サポートされていない形式です。.xlsxファイルを選択してください"
+                    code: "INVALID_FORMAT"
+                protected_file:
+                  summary: パスワード保護ファイル
+                  value:
+                    error: "パスワード保護されたファイルはサポートされていません"
+                    code: "PROTECTED_FILE"
+        '413':
+          description: ファイルサイズが上限を超過
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "ファイルサイズが上限（50MB）を超えています"
+                code: "FILE_TOO_LARGE"
+                details:
+                  size_mb: 75.5
+                  limit_mb: 50
+        '500':
+          description: サーバーエラー（変換失敗など）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "変換中にエラーが発生しました"
+                code: "CONVERSION_ERROR"
+                details:
+                  message: "内部エラーの詳細"
+
+  /health:
+    get:
+      summary: ヘルスチェック
+      description: サーバーの稼働状況とバージョン情報を返す
+      tags:
+        - health
+      responses:
+        '200':
+          description: サーバーが正常に稼働中
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+              example:
+                status: "ok"
+                version: "0.1.0"
+                uptime_seconds: 3600
+
+components:
+  schemas:
+    Error:
+      type: object
+      description: エラーレスポンス
+      properties:
+        error:
+          type: string
+          description: エラーメッセージ（日本語）
+        code:
+          type: string
+          description: エラーコード（英語、大文字スネークケース）
+        details:
+          type: object
+          description: 追加の詳細情報（オプション）
+          additionalProperties: true
+      required:
+        - error
+        - code
+      example:
+        error: "ファイルが見つかりません"
+        code: "FILE_NOT_FOUND"
+        details:
+          path: "/path/to/file.xlsx"
+
+    HealthCheck:
+      type: object
+      description: ヘルスチェックレスポンス
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, error]
+          description: サーバーの状態
+        version:
+          type: string
+          description: アプリケーションバージョン
+        uptime_seconds:
+          type: integer
+          description: サーバー起動からの経過時間（秒）
+      required:
+        - status
+        - version
+      example:
+        status: "ok"
+        version: "0.1.0"
+        uptime_seconds: 3600
+
+  responses:
+    BadRequest:
+      description: 不正なリクエスト
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    FileTooLarge:
+      description: ファイルサイズが上限を超過
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: サーバー内部エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+security: []  # 認証不要（単一ユーザー向けツール）
