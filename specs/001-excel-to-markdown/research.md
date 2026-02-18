@@ -500,5 +500,225 @@ def upload_file():
 ### 未解決の問題
 なし - すべての技術選定が完了
 
+## 11. Docker開発環境
+
+### 決定
+**採用**: Docker + docker-composeによる開発・実行環境の構築
+
+### 根拠
+- **環境の一貫性**: 開発、テスト、本番環境を同一に保つ
+- **依存関係の分離**: ホストシステムを汚染せずにPython環境を管理
+- **容易なセットアップ**: `docker-compose up`一つで環境が起動
+- **ポータビリティ**: 異なるOS（Windows, Mac, Linux）で同じ動作を保証
+- **スケーラビリティ**: 将来的に複数サービス（データベース、キャッシュ等）の追加が容易
+
+### Docker構成
+
+#### Dockerfile
+```dockerfile
+# Dockerfile
+FROM python:3.11-slim
+
+# 作業ディレクトリの設定
+WORKDIR /app
+
+# システム依存関係のインストール
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Poetryのインストール
+RUN pip install --no-cache-dir poetry==1.7.1
+
+# プロジェクトファイルのコピー
+COPY pyproject.toml poetry.lock* ./
+
+# 依存関係のインストール
+RUN poetry config virtualenvs.create false \
+    && poetry install --no-interaction --no-ansi
+
+# アプリケーションコードのコピー
+COPY src/ ./src/
+COPY tests/ ./tests/
+
+# アップロードと出力用ディレクトリ
+RUN mkdir -p /app/uploads /app/outputs
+
+# ポートの公開（Webインターフェース用）
+EXPOSE 5000
+
+# デフォルトコマンド（CLIモード）
+CMD ["python", "-m", "xl2md.cli.main"]
+```
+
+#### docker-compose.yml
+```yaml
+# docker-compose.yml
+version: '3.8'
+
+services:
+  xl2md:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xl2md-app
+    ports:
+      - "5000:5000"
+    volumes:
+      # ソースコードのマウント（開発時のホットリロード用）
+      - ./src:/app/src
+      - ./tests:/app/tests
+      # データボリューム
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - MAX_FILE_SIZE=52428800  # 50MB
+      - UPLOAD_DIR=/app/uploads
+      - OUTPUT_DIR=/app/outputs
+    command: python -m flask --app src.xl2md.web.app run --host 0.0.0.0 --port 5000
+
+  # CLIモード用の設定
+  xl2md-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xl2md-cli
+    volumes:
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    entrypoint: ["xl2md"]
+    profiles:
+      - cli  # docker-compose --profile cli up で起動
+```
+
+### 使用方法
+
+#### Webインターフェースの起動
+```bash
+# ビルドと起動
+docker-compose up --build
+
+# バックグラウンドで起動
+docker-compose up -d
+
+# ログの確認
+docker-compose logs -f
+
+# 停止
+docker-compose down
+```
+
+#### CLIモードの使用
+```bash
+# CLIコンテナで変換を実行
+docker-compose run --rm xl2md-cli convert /app/uploads/file.xlsx -o /app/outputs/output.md
+
+# または、ボリュームマウントを使用
+docker run --rm -v $(pwd)/data:/app/uploads xl2md xl2md convert /app/uploads/file.xlsx
+```
+
+#### 開発モード
+```yaml
+# docker-compose.dev.yml
+version: '3.8'
+
+services:
+  xl2md:
+    extends:
+      file: docker-compose.yml
+      service: xl2md
+    volumes:
+      # 開発時はソースコードをリアルタイムでマウント
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
+    command: python -m flask --app src.xl2md.web.app run --host 0.0.0.0 --port 5000 --reload
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+```
+
+起動コマンド:
+```bash
+docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+```
+
+### マルチステージビルド（本番用）
+
+```dockerfile
+# Dockerfile.prod
+# ビルドステージ
+FROM python:3.11-slim as builder
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir poetry==1.7.1
+
+COPY pyproject.toml poetry.lock ./
+RUN poetry export -f requirements.txt --output requirements.txt --without-hashes
+
+# 実行ステージ
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# ビルドステージから依存関係をコピー
+COPY --from=builder /app/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# アプリケーションコードのみコピー
+COPY src/ ./src/
+
+RUN mkdir -p /app/uploads /app/outputs
+
+EXPOSE 5000
+
+# Gunicornで本番実行
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "src.xl2md.web.app:app"]
+```
+
+### 代替案の検討
+| 方法 | 採用しなかった理由 |
+|------|-------------------|
+| ホスト環境に直接インストール | 環境の一貫性が保証されない。依存関係の競合リスク |
+| 仮想環境のみ（venv/Poetry） | Dockerの方が完全な環境分離を提供。デプロイが容易 |
+| Kubernetes | 単一アプリケーションには過剰。docker-composeで十分 |
+| Podman | Dockerとほぼ同じだが、エコシステムが小さい |
+
+### ボリューム管理
+
+```yaml
+# 名前付きボリュームを使用する場合
+volumes:
+  uploads:
+  outputs:
+
+services:
+  xl2md:
+    volumes:
+      - uploads:/app/uploads
+      - outputs:/app/outputs
+```
+
+**利点**:
+- データの永続化
+- コンテナ削除後もデータが残る
+- バックアップが容易
+
+### ヘルスチェック
+
+```yaml
+services:
+  xl2md:
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+```
+
 ### 次のステップ
 Phase 1（設計）に進み、データモデルとAPIコントラクトを定義する。

@@ -9,12 +9,29 @@
 
 ## 前提条件
 
-- Python 3.11以降
-- Poetry 1.7以降（推奨）または pip
+- Docker および docker-compose（推奨）
+- または Python 3.11以降 + Poetry 1.7以降
 
 ## 1. インストール
 
-### Option A: Poetry（推奨）
+### Option A: Docker（推奨）
+
+```bash
+# リポジトリをクローン
+git clone https://github.com/your-org/xl2md.git
+cd xl2md
+
+# Dockerイメージをビルドして起動
+docker-compose up --build
+```
+
+#### Dockerの利点
+- 環境構築が不要（Pythonのインストール不要）
+- 依存関係が自動的に解決される
+- 開発・本番環境の一貫性が保証される
+- クロスプラットフォーム対応（Windows/Mac/Linux）
+
+### Option B: Poetry
 
 ```bash
 # リポジトリをクローン
@@ -28,7 +45,7 @@ poetry install
 poetry shell
 ```
 
-### Option B: pip
+### Option C: pip
 
 ```bash
 # リポジトリをクローン
@@ -45,7 +62,26 @@ pip install -e .
 
 ## 2. CLIで基本的な変換
 
-### シンプルな変換
+### Docker使用時のCLI
+
+```bash
+# ファイルをuploadsディレクトリに配置
+cp /path/to/your/file.xlsx ./uploads/
+
+# CLIコンテナで変換を実行
+docker-compose run --rm xl2md-cli convert /app/uploads/file.xlsx -o /app/outputs/output.md
+
+# 変換結果はoutputsディレクトリに出力される
+cat ./outputs/output.md
+```
+
+または、ワンライナーで:
+```bash
+# カレントディレクトリのファイルを直接変換
+docker run --rm -v $(pwd):/app/data xl2md xl2md convert /app/data/file.xlsx /app/data/output.md
+```
+
+### シンプルな変換（Poetry/pip使用時）
 
 ```bash
 # 単一ファイルを変換
@@ -109,7 +145,30 @@ xl2md convert ./data/*.xlsx --output-dir ./output/
 
 ## 3. Webインターフェースの起動
 
-### 開発サーバーを起動
+### Docker使用時（推奨）
+
+```bash
+# Webインターフェースを起動（バックグラウンド）
+docker-compose up -d
+
+# ログを確認
+docker-compose logs -f xl2md
+```
+
+実行結果:
+```
+xl2md-app  | xl2md Webインターフェースを起動しています...
+xl2md-app  |  * Running on http://0.0.0.0:5000
+xl2md-app  |  * Debug mode: on
+xl2md-app  | アップロードページにアクセス: http://localhost:5000
+```
+
+停止:
+```bash
+docker-compose down
+```
+
+### Poetry/pip使用時
 
 ```bash
 # Flaskアプリを起動
@@ -126,7 +185,7 @@ xl2md Webインターフェースを起動しています...
 
 ### ブラウザでアクセス
 
-1. ブラウザで `http://127.0.0.1:5000` を開く
+1. ブラウザで `http://localhost:5000` を開く（Dockerの場合）または `http://127.0.0.1:5000`（Poetry/pipの場合）
 2. 「ファイルを選択」ボタンをクリック
 3. Excelファイル（.xlsx）を選択
 4. 「変換」ボタンをクリック

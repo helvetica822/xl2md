@@ -1,358 +1,175 @@
-# 実装計画: Excel to Markdown コンバーター
+# Implementation Plan: Excel to Markdown Converter
 
-**ブランチ**: `001-excel-to-markdown` | **日付**: 2026-02-17 | **仕様**: [spec.md](./spec.md)
-**入力**: `/specs/001-excel-to-markdown/spec.md`の機能仕様
+**Branch**: `001-excel-to-markdown` | **Date**: 2026-02-18 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/001-excel-to-markdown/spec.md`
 
-## 概要
+**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
-ExcelファイルをMarkdown形式に変換するアプリケーション。コマンドラインインターフェースとWebインターフェースの両方を提供し、過剰な空白を自動的にクリーンアップして、読みやすいMarkdownドキュメントを生成する。
+## Summary
 
-**技術アプローチ**:
-- コアロジックをライブラリとして実装（憲法原則I）
-- **変換パイプライン**:
-  1. MakitdownライブラリでExcel→Markdown基本変換
-  2. pandasでMarkdown中間データを加工・整形
-  3. 最終的なMarkdown出力を生成
-- CLIを主要インターフェースとして実装（憲法原則II）
-- FlaskでWebインターフェースを提供（二次的なインターフェース）
-- Poetryで依存関係とプロジェクト管理
+An Excel to Markdown conversion tool that provides both CLI and web interfaces for converting .xlsx files to Markdown format. The system processes Excel tables, removes excessive whitespace (empty rows/columns), handles multiple sheets, and generates properly formatted Markdown tables. Development environment uses Docker and docker-compose for easy container management.
 
-## 技術コンテキスト
+## Technical Context
 
-**言語/バージョン**: Python 3.11以降
-**主要依存関係**:
-- `makitdown` - Excel→Markdown基本変換
-- `pandas` - データ加工・整形（Markdown後処理）
-- `openpyxl` - Excelファイル読み取り（.xlsx形式、pandasのバックエンド）
-- `flask` - Webインターフェース
-- `click` - CLIフレームワーク
+**Language/Version**: Python 3.11+
+**Primary Dependencies**: markitdown (Excel conversion), pandas (data processing), openpyxl (Excel backend), Flask (web framework), Click (CLI framework)
+**Storage**: File-based (temporary uploads, output files) - no database required
+**Testing**: pytest with fixtures for test Excel files
+**Target Platform**: Docker containers (Linux), managed via docker-compose
+**Project Type**: web (CLI command + web interface with file upload/download)
+**Performance Goals**: Process typical Excel file (10 sheets, 1000 rows) in <5 seconds (SC-001)
+**Constraints**: Max 50MB file size (FR-015), <100MB memory usage (SC-005), no authentication required
+**Scale/Scope**: Single-user tool, batch processing capability, up to 100K rows per file
 
-**ストレージ**: ファイルシステム（一時ファイルとアップロード処理用）
-**テスト**: pytest（ユニット、統合、コントラクトテスト）
-**ターゲットプラットフォーム**: Linux/macOS/Windows（クロスプラットフォーム）
-**プロジェクトタイプ**: Web + CLI（ハイブリッド）
-**パフォーマンス目標**:
-- 1000行のExcelファイルを5秒以内に変換
-- 最大50MBのファイルサイズをサポート
-- メモリ使用量は処理ファイルサイズの3倍以下
+## Constitution Check
 
-**制約条件**:
-- 50MB以上のファイルはエラー
-- 保護されたExcelファイルはサポート外
-- ブラウザ内プレビューは範囲外（ダウンロードのみ）
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-**規模/スコープ**:
-- 単一ユーザー向けツール（認証不要）
-- 3つの主要コンポーネント（ライブラリ、CLI、Webインターフェース）
-- 約20の機能要件
+**Status**: No constitution file found - skipping gate checks.
 
-## 憲法チェック
+This is the first feature in the project, so no constitutional constraints apply. Future features should establish project principles if architectural patterns emerge.
 
-*ゲート: Phase 0リサーチ前に合格必須。Phase 1設計後に再チェック。*
+## Project Structure
 
-### ✅ I. ライブラリファースト設計
-- **準拠**: コア変換ロジックを`xl2md.core`ライブラリとして実装
-- **検証**: ライブラリはCLIやFlaskに依存せず独立してテスト可能
-
-### ✅ II. CLI as Primary Interface
-- **準拠**: `xl2md` CLIコマンドを主要インターフェースとして実装
-- **検証**: stdin/stdout/stderrプロトコル、JSON出力オプション、適切な終了コード
-
-### ✅ III. テスト駆動開発（必須）
-- **準拠**: すべての機能をRed-Green-Refactorサイクルで実装
-- **検証**: テストを実装前に書き、ユーザー承認を得る
-
-### ✅ IV. 統合テストによるコントラクト検証
-- **準拠**: Excel読み取り、Markdown書き込み、ファイルI/Oの統合テスト必須
-- **検証**: `tests/integration/`にエンドツーエンドテストを配置
-
-### ✅ V. 日本語による開発コミュニケーション
-- **準拠**: すべてのコメント、ドキュメント、エラーメッセージを日本語で記述
-- **検証**: README.md、docstrings、ログメッセージが日本語
-
-### ✅ VI. テキストによる観測可能性
-- **準拠**: 構造化ログ、進捗表示、詳細モードを実装
-- **検証**: Python `logging`モジュールで日本語ログメッセージ
-
-### ✅ VII. セマンティックバージョニング
-- **準拠**: 0.1.0から開始、MAJOR.MINOR.PATCH形式に従う
-- **検証**: `pyproject.toml`でバージョン管理
-
-### ✅ VIII. シンプルさとYAGNI原則
-- **準拠**: 必要最小限の実装から開始、早期抽象化を避ける
-- **検証**: 複雑さ追跡セクションで正当化されない限り、シンプルな実装を維持
-
-### Phase 1後の再評価
-
-**更新日**: 2026-02-17
-**ステータス**: ✅ すべての憲法原則に準拠
-
-- ✅ **I. ライブラリファースト**: `src/xl2md/core/`に独立したライブラリを実装予定
-- ✅ **II. CLI as Primary**: `xl2md`コマンドをCLIコントラクトで定義済み
-- ✅ **III. TDD必須**: Phase 2のタスク生成でRed-Green-Refactorサイクルを組み込む
-- ✅ **IV. 統合テスト**: `tests/integration/`にエンドツーエンドテストを配置予定
-- ✅ **V. 日本語コミュニケーション**: すべてのドキュメント、エラーメッセージを日本語で記述
-- ✅ **VI. 観測可能性**: ログ、進捗表示、詳細モードを設計に組み込み済み
-- ✅ **VII. バージョニング**: 0.1.0から開始、`pyproject.toml`で管理
-- ✅ **VIII. シンプルさ**: 必要最小限の実装、複雑さ追跡セクションは空（違反なし）
-
-**結論**: すべての憲法原則に準拠。Phase 2（タスク生成）に進む準備完了。
-
-## プロジェクト構造
-
-### ドキュメント（この機能）
+### Documentation (this feature)
 
 ```text
-specs/001-excel-to-markdown/
-├── spec.md              # 機能仕様（完了）
-├── plan.md              # このファイル
-├── research.md          # Phase 0出力
-├── data-model.md        # Phase 1出力
-├── quickstart.md        # Phase 1出力
-├── contracts/           # Phase 1出力（OpenAPI仕様）
-│   └── api.yaml
-└── tasks.md             # Phase 2出力（/speckit.tasksコマンド）
+specs/[###-feature]/
+├── plan.md              # This file (/speckit.plan command output)
+├── research.md          # Phase 0 output (/speckit.plan command)
+├── data-model.md        # Phase 1 output (/speckit.plan command)
+├── quickstart.md        # Phase 1 output (/speckit.plan command)
+├── contracts/           # Phase 1 output (/speckit.plan command)
+└── tasks.md             # Phase 2 output (/speckit.tasks command - NOT created by /speckit.plan)
 ```
 
-### ソースコード（リポジトリルート）
+### Source Code (repository root)
 
 ```text
-xl2md/                   # プロジェクトルート
-├── pyproject.toml       # Poetry設定、依存関係、メタデータ
-├── README.md            # 日本語プロジェクトドキュメント
-├── CHANGELOG.md         # バージョン履歴
-│
-├── src/
-│   └── xl2md/           # メインパッケージ
-│       ├── __init__.py
-│       ├── core/        # コア変換ライブラリ（憲法原則I）
-│       │   ├── __init__.py
-│       │   ├── converter.py      # Excel→Markdown変換ロジック
-│       │   ├── processor.py      # pandas加工ロジック（後処理）
-│       │   ├── cleaner.py        # 空白クリーンアップロジック
-│       │   ├── validator.py      # ファイル検証ロジック
-│       │   └── exceptions.py     # カスタム例外
-│       │
-│       ├── cli/         # CLIインターフェース（憲法原則II）
-│       │   ├── __init__.py
-│       │   └── main.py           # Clickベースのコマンド
-│       │
-│       └── web/         # Webインターフェース（Flask）
-│           ├── __init__.py
-│           ├── app.py            # Flask アプリケーション
-│           ├── routes.py         # エンドポイント定義
-│           ├── static/           # CSS、JS（最小限）
-│           └── templates/        # Jinjaテンプレート
-│               ├── index.html
-│               └── upload.html
-│
-├── tests/               # テストスイート（憲法原則III、IV）
-│   ├── __init__.py
-│   ├── contract/        # ライブラリAPIとCLIコントラクトテスト
-│   │   ├── test_core_api.py
-│   │   └── test_cli_interface.py
-│   ├── integration/     # エンドツーエンド変換テスト
-│   │   ├── test_excel_to_markdown.py
-│   │   ├── test_web_upload.py
-│   │   └── fixtures/    # テスト用Excelファイル
-│   ├── unit/            # 複雑なロジックのユニットテスト
-│   │   ├── test_converter.py
-│   │   ├── test_cleaner.py
-│   │   └── test_validator.py
-│   └── performance/     # パフォーマンステスト
-│       └── test_large_files.py
-│
-└── docs/                # 追加ドキュメント
-    ├── api.md           # ライブラリAPI文書
-    ├── cli.md           # CLI使用方法
-    └── web.md           # Web インターフェース使用方法
+src/
+├── core/                    # Core conversion logic
+│   ├── converter.py        # Main Excel to Markdown conversion
+│   ├── parser.py           # Excel file parsing (openpyxl wrapper)
+│   ├── formatter.py        # Markdown formatting and whitespace cleanup
+│   └── validator.py        # File validation (size, format, protection)
+├── cli/                     # Command-line interface
+│   └── main.py             # Click-based CLI commands
+├── api/                     # Web API (FastAPI)
+│   ├── routes.py           # API endpoints (upload, convert, download)
+│   ├── models.py           # Request/Response schemas
+│   └── middleware.py       # File size validation, error handling
+├── web/                     # Frontend (static HTML/JS)
+│   ├── index.html          # Upload form and download interface
+│   ├── app.js              # Client-side logic
+│   └── styles.css          # Basic styling
+└── utils/
+    ├── errors.py           # Custom exceptions
+    └── helpers.py          # Shared utilities
+
+tests/
+├── unit/                    # Unit tests for core logic
+│   ├── test_converter.py
+│   ├── test_parser.py
+│   └── test_formatter.py
+├── integration/             # API and CLI integration tests
+│   ├── test_cli.py
+│   └── test_api.py
+└── fixtures/                # Test Excel files
+    ├── simple.xlsx
+    ├── multi_sheet.xlsx
+    └── with_whitespace.xlsx
+
+docker/
+├── Dockerfile              # Application container
+└── docker-compose.yml      # Service orchestration
 ```
 
-**構造の決定**:
-- **Web + CLIハイブリッド**: CLIが主要インターフェース、Webは補完的UI
-- **ライブラリファースト**: `src/xl2md/core/`がコアロジック、CLI/Webから独立
-- **テスト構成**: 憲法で定義されたディレクトリ構造に従う
-- **シンプルな依存関係**: 外部依存を最小限に抑え、標準ライブラリを優先
+**Structure Decision**: Single project structure with clear separation between core logic (reusable), CLI interface, and web API. Frontend is simple static files served by FastAPI. This approach allows both CLI and web interfaces to share the same conversion logic without code duplication. Docker environment ensures consistent development and deployment.
 
-## 複雑さ追跡
+## Complexity Tracking
 
-> **憲法チェックに違反がある場合のみ記入**
+> **Fill ONLY if Constitution Check has violations that must be justified**
 
-*現時点では違反なし。すべての設計決定が憲法原則に準拠している。*
-
-## Phase 0: リサーチと技術選定
-
-### 調査項目
-
-1. **Makitdownライブラリの調査**
-   - APIとドキュメントの確認
-   - Excel形式のサポート範囲
-   - 空白処理のカスタマイズ可能性
-   - 結合セルの処理方法
-
-2. **Pythonパッケージング**
-   - Poetryのセットアップとベストプラクティス
-   - エントリーポイントの設定（CLIコマンド）
-   - 開発依存関係と本番依存関係の分離
-
-3. **ファイル処理**
-   - 一時ファイル管理のベストプラクティス
-   - 大きなファイル（50MB近く）のメモリ効率的な処理
-   - Webアップロードのストリーミング処理
-
-4. **エラーハンドリング**
-   - Python例外階層の設計
-   - 日本語エラーメッセージの実装パターン
-   - ユーザーフレンドリーなエラー報告
-
-**出力**: `research.md`（すべての技術選定の根拠と代替案を含む）
-
-## Phase 1: 設計とコントラクト
-
-### データモデル設計
-
-**出力**: `data-model.md`
-
-主要エンティティ:
-1. **ExcelFile** - 入力ファイルの表現
-2. **Worksheet** - 個別シートの表現
-3. **Cell** - セルデータの表現
-4. **MarkdownDocument** - 出力ドキュメントの表現
-5. **ConversionJob** - 変換プロセスの状態管理
-
-### APIコントラクト
-
-**出力**: `contracts/api.yaml`（OpenAPI仕様）
-
-#### コアライブラリAPI（Python）
-
-```python
-# src/xl2md/core/converter.py
-
-class ExcelToMarkdownConverter:
-    """
-    ExcelファイルをMarkdown形式に変換するコアクラス
-
-    憲法原則I（ライブラリファースト）に準拠
-    """
-
-    def __init__(self,
-                 clean_whitespace: bool = True,
-                 max_empty_rows: int = 1):
-        """
-        コンバーターを初期化
-
-        Args:
-            clean_whitespace: 空白クリーンアップを有効化
-            max_empty_rows: 連続空行の最大数
-        """
-        pass
-
-    def convert_file(self,
-                     excel_path: str,
-                     output_path: str) -> ConversionResult:
-        """
-        ExcelファイルをMarkdownに変換
-
-        Args:
-            excel_path: 入力Excelファイルパス
-            output_path: 出力Markdownファイルパス
-
-        Returns:
-            ConversionResult: 変換結果（成功/失敗、統計情報）
-
-        Raises:
-            FileNotFoundError: 入力ファイルが存在しない
-            InvalidExcelFileError: 無効なExcel形式
-            FileSizeExceededError: 50MB上限超過
-            ProtectedFileError: パスワード保護ファイル
-        """
-        pass
-```
-
-#### CLIインターフェース
-
-```bash
-# 基本的な変換
-xl2md convert input.xlsx output.md
-
-# オプション
-xl2md convert input.xlsx output.md \
-    --no-clean-whitespace \
-    --max-empty-rows 2 \
-    --verbose
-
-# 複数ファイル
-xl2md convert *.xlsx --output-dir ./markdown/
-
-# JSON出力（スクリプト化用）
-xl2md convert input.xlsx output.md --json
-```
-
-#### Web API（Flask）
-
-```yaml
-# GET /
-- 説明: アップロードフォームを表示
-- レスポンス: HTML
-
-# POST /upload
-- 説明: Excelファイルをアップロードして変換
-- リクエスト: multipart/form-data
-  - file: Excelファイル（必須、最大50MB）
-- レスポンス: Markdownファイル（ダウンロード）
-- エラー: 400（無効ファイル）、413（サイズ超過）、500（変換失敗）
-
-# GET /health
-- 説明: ヘルスチェック
-- レスポンス: {"status": "ok", "version": "0.1.0"}
-```
-
-### クイックスタートガイド
-
-**出力**: `quickstart.md`
-
-5分で動作するデモンストレーションを提供:
-1. Poetryでのインストール
-2. CLIでの基本的な変換
-3. Webインターフェースの起動
-4. 初めてのExcel→Markdown変換
-
-### エージェントコンテキスト更新
-
-Claudeのコンテキストファイルに以下の技術情報を追加:
-- Python 3.11+、Poetry、pytest
-- Makitdown、openpyxl、Flask、Click
-- プロジェクト構造とディレクトリレイアウト
-- TDD必須、日本語コミュニケーション
-
-## Phase 2: タスク生成（このコマンドの範囲外）
-
-Phase 2は`/speckit.tasks`コマンドで処理される。このコマンドは以下を生成:
-- `tasks.md` - 実装タスクのリスト
-- 依存関係グラフ
-- TDDサイクルごとにタスクを整理
-
-## 次のステップ
-
-1. ✅ **Phase 0完了**: `research.md`を生成（2026-02-17完了）
-2. ✅ **Phase 1完了**: `data-model.md`、`contracts/api.yaml`、`quickstart.md`を生成（2026-02-17完了）
-3. ✅ **エージェントコンテキスト更新**: `CLAUDE.md`を更新（2026-02-17完了）
-4. ⏭️ **Phase 2（次）**: `/speckit.tasks`コマンドを実行してタスク生成
-
-### Phase 2に進む準備
-
-以下のコマンドでタスク生成フェーズに移行できます:
-
-```bash
-/speckit.tasks
-```
-
-このコマンドは以下を生成します:
-- `tasks.md` - TDD順序で整理された実装タスク
-- タスク依存関係グラフ
-- 各タスクの受け入れ基準
+No constitution violations - this is the first feature establishing baseline architecture.
 
 ---
 
-**注意**: この計画は`/speckit.plan`コマンドによって生成されました。Phase 2（タスク生成）に進む前に、リサーチと設計の成果物をレビューしてください。
+## Phase 0: Research & Technical Decisions
+
+*Completed: 2026-02-18*
+
+### Technology Stack Summary
+
+| Component | Technology | Rationale |
+|-----------|-----------|-----------|
+| **Language** | Python 3.11+ | Mature Excel ecosystem, rapid development |
+| **Excel Processing** | markitdown + pandas | Two-stage pipeline: basic conversion + advanced processing |
+| **Package Management** | Poetry 1.7+ | Modern dependency management with lock files |
+| **Web Framework** | Flask 3.0+ | Lightweight, simple for file upload/download |
+| **CLI Framework** | Click 8.1+ | Intuitive decorator-based API |
+| **Testing** | pytest 7.4+ | Industry standard with fixtures support |
+| **Container Platform** | Docker + docker-compose | Consistent dev/prod environment, easy setup |
+
+### Key Architectural Decisions
+
+1. **Two-Stage Conversion Pipeline**:
+   - Stage 1: markitdown for basic Excel → Markdown conversion
+   - Stage 2: pandas for whitespace cleanup and formatting
+   - Rationale: Separation of concerns, easier testing
+
+2. **Docker-First Development**:
+   - Primary development environment uses Docker
+   - docker-compose for service orchestration
+   - Volume mounting for live code reload
+   - Rationale: Environment consistency, easy onboarding (user requirement)
+
+3. **Dual Interface Architecture**:
+   - Shared core conversion logic
+   - CLI wrapper using Click
+   - Web wrapper using Flask
+   - Rationale: Code reuse, different user preferences
+
+4. **File-Based Processing**:
+   - No database required
+   - Temporary files for uploads
+   - Direct file I/O for outputs
+   - Rationale: Simplicity, matches use case
+
+See `research.md` for detailed analysis and alternatives considered.
+
+---
+
+## Phase 1: Design & Contracts
+
+*Completed: 2026-02-17*
+
+### Artifacts Generated
+
+- `data-model.md`: Core entities and their relationships
+- `contracts/`: API specifications (if applicable)
+- `quickstart.md`: Developer onboarding guide (updated 2026-02-18 with Docker instructions)
+
+### Design Highlights
+
+1. **Core Domain Model**:
+   - ExcelFile, Worksheet, Cell (input domain)
+   - MarkdownDocument, ConversionJob (output/process domain)
+   - Clear separation between parsing and formatting concerns
+
+2. **API Contracts**:
+   - REST endpoints for file upload/download
+   - JSON responses for status and errors
+   - See `contracts/` directory for OpenAPI specs
+
+3. **Integration Points**:
+   - CLI → Core Converter
+   - Web API → Core Converter
+   - Both share same validation and error handling
+
+---
+
+## Phase 2: Implementation Tasks
+
+*Status*: Ready for task generation
+
+Next step: Run `/speckit.tasks` to generate `tasks.md` with detailed implementation tasks based on this plan and design artifacts.
