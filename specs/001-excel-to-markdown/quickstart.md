@@ -148,7 +148,7 @@ xl2md convert ./data/*.xlsx --output-dir ./output/
 ### Docker使用時（推奨）
 
 ```bash
-# Webインターフェースを起動（バックグラウンド）
+# バックエンド（Flask）を起動
 docker-compose up -d
 
 # ログを確認
@@ -160,7 +160,7 @@ docker-compose logs -f xl2md
 xl2md-app  | xl2md Webインターフェースを起動しています...
 xl2md-app  |  * Running on http://0.0.0.0:5000
 xl2md-app  |  * Debug mode: on
-xl2md-app  | アップロードページにアクセス: http://localhost:5000
+xl2md-app  | APIサーバー起動: http://localhost:5000
 ```
 
 停止:
@@ -168,28 +168,43 @@ xl2md-app  | アップロードページにアクセス: http://localhost:5000
 docker-compose down
 ```
 
-### Poetry/pip使用時
+### フロントエンド（Svelte）の開発起動
 
 ```bash
-# Flaskアプリを起動
-xl2md web --host 127.0.0.1 --port 5000
+# フロントエンドディレクトリに移動
+cd frontend
+
+# 依存関係をインストール（初回のみ）
+npm install
+
+# 開発サーバーを起動（http://localhost:5173）
+npm run dev
 ```
 
 実行結果:
 ```
-xl2md Webインターフェースを起動しています...
- * Running on http://127.0.0.1:5000
- * Debug mode: off
-アップロードページにアクセス: http://127.0.0.1:5000
+  VITE v5.x.x  ready in 234 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
 ```
 
 ### ブラウザでアクセス
 
-1. ブラウザで `http://localhost:5000` を開く（Dockerの場合）または `http://127.0.0.1:5000`（Poetry/pipの場合）
-2. 「ファイルを選択」ボタンをクリック
-3. Excelファイル（.xlsx）を選択
-4. 「変換」ボタンをクリック
-5. Markdownファイルが自動的にダウンロードされます
+1. バックエンド（Docker）と フロントエンド（npm run dev）が両方起動していることを確認
+2. ブラウザで `http://localhost:5173` を開く
+3. ExcelファイルをドラッグするかUploadボタンをクリック
+4. Excelファイル（.xlsx）を選択
+5. 「変換」ボタンをクリック
+6. Markdownファイルが自動的にダウンロードされます
+
+### フロントエンドのビルド（本番用）
+
+```bash
+cd frontend
+npm run build  # dist/ ディレクトリにビルド成果物が出力される
+```
 
 ## 4. 初めての変換（完全な例）
 

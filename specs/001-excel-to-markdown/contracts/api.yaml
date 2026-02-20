@@ -3,9 +3,10 @@ info:
   title: xl2md - Excel to Markdown コンバーターAPI
   description: |
     ExcelファイルをMarkdown形式に変換するWeb API。
+    SvelteフロントエンドからFlaskバックエンドを呼び出す際に使用する。
 
     ## 機能
-    - Excelファイルのアップロードと変換
+    - Excelファイルのアップロードと変換（同期処理）
     - Markdownファイルのダウンロード
     - ヘルスチェック
 
@@ -16,9 +17,12 @@ info:
   version: 0.1.0
   contact:
     name: xl2md プロジェクト
+
 servers:
   - url: http://localhost:5000
-    description: ローカル開発サーバー
+    description: ローカル開発サーバー（Docker）
+  - url: http://localhost:5173
+    description: Vite フロントエンド開発サーバー（フロントエンドのみ）
 
 tags:
   - name: conversion
@@ -27,31 +31,29 @@ tags:
     description: ヘルスチェック
 
 paths:
-  /:
-    get:
-      summary: アップロードフォームを表示
-      description: ExcelファイルをアップロードするためのHTML フォームを表示
-      tags:
-        - conversion
-      responses:
-        '200':
-          description: HTMLページが正常に返される
-          content:
-            text/html:
-              schema:
-                type: string
-
-  /upload:
+  /api/convert:
     post:
       summary: Excelファイルをアップロードして変換
       description: |
-        Excelファイルをアップロードし、Markdown形式に変換してダウンロードを提供する。
+        Excelファイルをアップロードし、同期処理でMarkdown形式に変換してダウンロードを提供する。
 
         ## 処理フロー
-        1. ファイルのバリデーション（サイズ、形式）
-        2. Excel → Markdown変換
-        3. 空白クリーンアップ
-        4. Markdownファイルとしてダウンロード
+        1. ファイルのバリデーション（サイズ、形式、保護確認）
+        2. Markitdown による基本変換
+        3. pandas による空白クリーンアップ・整形
+        4. Markdownファイルとしてレスポンス返却
+
+        ## クライアント実装（TypeScript）
+        ```typescript
+        const formData = new FormData();
+        formData.append('file', file);
+        // Content-Type は設定しない（ブラウザが自動でboundaryを設定する）
+        const response = await fetch('/api/convert', {
+          method: 'POST',
+          body: formData
+        });
+        ```
+      operationId: convertExcel
       tags:
         - conversion
       requestBody:
@@ -69,13 +71,18 @@ paths:
                 - file
       responses:
         '200':
-          description: 変換成功。Markdownファイルを返す
+          description: 変換成功。Markdownファイルをダウンロードとして返す
           headers:
             Content-Disposition:
-              description: ダウンロードファイル名
+              description: ダウンロードファイル名（元ファイル名の拡張子を.mdに変換）
               schema:
                 type: string
-                example: 'attachment; filename="output.md"'
+                example: 'attachment; filename="report.md"'
+            X-Processing-Time:
+              description: 変換処理時間（秒）
+              schema:
+                type: string
+                example: '1.234'
           content:
             text/markdown:
               schema:
@@ -88,34 +95,47 @@ paths:
                   |-----|-----|-----|
                   | A   | B   | C   |
                   | 1   | 2   | 3   |
+
+                  ## Sheet2
+
+                  | 名前 | 年齢 |
+                  |------|------|
+                  | 田中 | 30   |
         '400':
-          description: 不正なリクエスト（ファイルなし、無効な形式など）
+          description: 不正なリクエスト（ファイルなし、無効な形式、保護ファイルなど）
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ErrorResponse'
               examples:
                 no_file:
                   summary: ファイルが選択されていない
                   value:
                     error: "ファイルが選択されていません"
                     code: "NO_FILE_SELECTED"
+                empty_filename:
+                  summary: ファイル名が空
+                  value:
+                    error: "ファイル名が空です"
+                    code: "EMPTY_FILENAME"
                 invalid_format:
                   summary: 無効なファイル形式
                   value:
                     error: "サポートされていない形式です。.xlsxファイルを選択してください"
                     code: "INVALID_FORMAT"
+                    details:
+                      filename: "document.csv"
                 protected_file:
                   summary: パスワード保護ファイル
                   value:
                     error: "パスワード保護されたファイルはサポートされていません"
                     code: "PROTECTED_FILE"
         '413':
-          description: ファイルサイズが上限を超過
+          description: ファイルサイズが上限（50MB）を超過
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ErrorResponse'
               example:
                 error: "ファイルサイズが上限（50MB）を超えています"
                 code: "FILE_TOO_LARGE"
@@ -127,17 +147,18 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ErrorResponse'
               example:
                 error: "変換中にエラーが発生しました"
                 code: "CONVERSION_ERROR"
                 details:
-                  message: "内部エラーの詳細"
+                  message: "内部エラーの詳細（開発モードのみ）"
 
   /health:
     get:
       summary: ヘルスチェック
-      description: サーバーの稼働状況とバージョン情報を返す
+      description: サーバーの稼働状況とバージョン情報を返す。Docker ヘルスチェックでも使用する
+      operationId: healthCheck
       tags:
         - health
       responses:
@@ -146,17 +167,17 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HealthCheck'
+                $ref: '#/components/schemas/HealthCheckResponse'
               example:
                 status: "ok"
+                service: "xl2md-api"
                 version: "0.1.0"
-                uptime_seconds: 3600
 
 components:
   schemas:
-    Error:
+    ErrorResponse:
       type: object
-      description: エラーレスポンス
+      description: エラーレスポンス（すべてのエラーで共通）
       properties:
         error:
           type: string
@@ -164,6 +185,14 @@ components:
         code:
           type: string
           description: エラーコード（英語、大文字スネークケース）
+          enum:
+            - NO_FILE_SELECTED
+            - EMPTY_FILENAME
+            - INVALID_FORMAT
+            - FILE_TOO_LARGE
+            - PROTECTED_FILE
+            - CONVERSION_ERROR
+            - INTERNAL_ERROR
         details:
           type: object
           description: 追加の詳細情報（オプション）
@@ -173,11 +202,9 @@ components:
         - code
       example:
         error: "ファイルが見つかりません"
-        code: "FILE_NOT_FOUND"
-        details:
-          path: "/path/to/file.xlsx"
+        code: "VALIDATION_ERROR"
 
-    HealthCheck:
+    HealthCheckResponse:
       type: object
       description: ヘルスチェックレスポンス
       properties:
@@ -185,40 +212,24 @@ components:
           type: string
           enum: [ok, degraded, error]
           description: サーバーの状態
+        service:
+          type: string
+          description: サービス名
         version:
           type: string
-          description: アプリケーションバージョン
-        uptime_seconds:
-          type: integer
-          description: サーバー起動からの経過時間（秒）
+          description: アプリケーションバージョン（セマンティックバージョニング）
       required:
         - status
+        - service
         - version
       example:
         status: "ok"
+        service: "xl2md-api"
         version: "0.1.0"
-        uptime_seconds: 3600
 
-  responses:
-    BadRequest:
-      description: 不正なリクエスト
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
+security: []  # 認証不要（シングルユーザーツール）
 
-    FileTooLarge:
-      description: ファイルサイズが上限を超過
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-
-    InternalServerError:
-      description: サーバー内部エラー
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-
-security: []  # 認証不要（単一ユーザー向けツール）
+# CORS 設定（実装メモ）
+# - 開発時: Vite dev server (http://localhost:5173) を許可
+# - 本番時: 適切なオリジンのみ許可
+# - flask-cors 4.0+ で管理

@@ -621,8 +621,134 @@ ConversionJob状態遷移:
         └─► fail() ─────► [FAILED]
 ```
 
+## 7. フロントエンド型定義（TypeScript）
+
+Svelte + TypeScript フロントエンドで使用するAPIクライアントの型定義。
+
+### APIレスポンス型
+
+```typescript
+// frontend/src/lib/types.ts
+
+/** エラーコード（バックエンドの ErrorResponse.code と一致）*/
+export type ErrorCode =
+  | 'NO_FILE_SELECTED'
+  | 'EMPTY_FILENAME'
+  | 'INVALID_FORMAT'
+  | 'FILE_TOO_LARGE'
+  | 'PROTECTED_FILE'
+  | 'CONVERSION_ERROR'
+  | 'INTERNAL_ERROR';
+
+/** エラーレスポンス（/api/convert の失敗時）*/
+export interface APIError {
+  error: string;       // エラーメッセージ（日本語）
+  code: ErrorCode;     // エラーコード
+  details?: {
+    filename?: string;
+    size_mb?: number;
+    limit_mb?: number;
+    message?: string;
+  };
+}
+
+/** ヘルスチェックレスポンス（/health）*/
+export interface HealthCheckResponse {
+  status: 'ok' | 'degraded' | 'error';
+  service: string;
+  version: string;
+}
+
+/** アップロード状態（UIの状態管理）*/
+export type UploadState =
+  | { status: 'idle' }
+  | { status: 'uploading'; progress: number }
+  | { status: 'converting' }
+  | { status: 'completed'; filename: string; blob: Blob }
+  | { status: 'error'; error: APIError };
+```
+
+### APIクライアント
+
+```typescript
+// frontend/src/lib/api.ts
+
+import type { APIError, UploadState } from './types';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+/**
+ * ExcelファイルをFlaskバックエンドに送信して変換する
+ * @param file アップロードするExcelファイル
+ * @param onProgress アップロード進捗コールバック（0-100）
+ * @returns 変換済みMarkdownファイルのBlob
+ */
+export function convertExcel(
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    // アップロード進捗を追跡（fetch APIは進捗非対応のためXHRを使用）
+    xhr.upload.addEventListener('progress', (e) => {
+      if (e.lengthComputable) {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status === 200) {
+        resolve(xhr.response as Blob);
+      } else {
+        try {
+          const err = JSON.parse(xhr.responseText) as APIError;
+          reject(err);
+        } catch {
+          reject({
+            error: '予期しないエラーが発生しました',
+            code: 'INTERNAL_ERROR'
+          } satisfies APIError);
+        }
+      }
+    });
+
+    xhr.addEventListener('error', () => {
+      reject({
+        error: 'ネットワークエラーが発生しました',
+        code: 'INTERNAL_ERROR'
+      } satisfies APIError);
+    });
+
+    const formData = new FormData();
+    formData.append('file', file);
+    xhr.open('POST', `${API_BASE}/convert`);
+    xhr.responseType = 'blob';
+    // Content-Type ヘッダーは設定しない（ブラウザが自動でboundaryを設定する）
+    xhr.send(formData);
+  });
+}
+
+/**
+ * 変換済みMarkdownをファイルとしてダウンロードする
+ * @param blob Markdownファイルのデータ
+ * @param filename ダウンロードファイル名
+ */
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+```
+
 ## 次のステップ
 
-Phase 1の次の成果物:
-- `contracts/api.yaml` - OpenAPI仕様
-- `quickstart.md` - クイックスタートガイド
+Phase 1の成果物（完了）:
+- ✅ `contracts/api.yaml` - OpenAPI仕様
+- ✅ `quickstart.md` - クイックスタートガイド
+- ✅ TypeScript 型定義（フロントエンド）
+
+次のコマンド: `/speckit.tasks` でタスク分解へ進む

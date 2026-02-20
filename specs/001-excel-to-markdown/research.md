@@ -437,6 +437,101 @@ logger.error("エラー: 変換に失敗しました - %s", error)
 - **標準ライブラリ**: 外部依存なし
 - **日本語メッセージ**: すべてのログを日本語で
 
+## 11. フロントエンド技術選定（Svelte + TypeScript + Svelte Material UI）
+
+### 決定
+**採用**: Svelte 5 + TypeScript 5.3+ + Svelte Material UI (SMUI) v8 + Vite 5
+
+### 根拠
+- **Svelte 5**: コンパイラベースのフレームワーク。Runtime不要で軽量。リアクティブUIを最小限のコードで実現
+- **TypeScript**: 型安全性による開発効率向上とバグ早期発見
+- **SMUI v8**: Svelte専用のMaterial Design実装。Svelte 5と完全互換
+- **Vite 5**: 高速なHMR（Hot Module Replacement）と最適化されたビルド
+
+### Material UIとSvelteの関係
+「Material UI」はReact向けのライブラリだが、Svelte向けには **Svelte Material UI (SMUI)** が対応する:
+- リポジトリ: [hperrin/svelte-material-ui](https://github.com/hperrin/svelte-material-ui)
+- SMUI v8 → Svelte 5 対応（最新版）
+- 3,000以上のプロジェクトで使用
+
+### 使用するSMUIコンポーネント
+
+| 用途 | コンポーネント |
+|------|--------------|
+| ファイルアップロードボタン | `@smui/button` |
+| 進捗インジケーター | `@smui/linear-progress` |
+| 成功/エラー通知 | `@smui/snackbar` |
+| コンテナ | `@smui/card` |
+| ドラッグ&ドロップ | カスタム実装（HTML5 drag-drop API）|
+
+### フロントエンドプロジェクト初期化
+```bash
+# Vite + Svelte + TypeScript テンプレートで初期化
+npm create vite@latest frontend -- --template svelte-ts
+cd frontend
+npm install
+
+# SMUI コンポーネントをインストール
+npm install --save-dev @smui/button @smui/snackbar @smui/linear-progress @smui/card
+```
+
+### Svelte → Flask 連携パターン
+
+```typescript
+// frontend/src/lib/api.ts
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+// XHR でアップロード進捗を追跡
+export function uploadExcel(
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.addEventListener('progress', (e) => {
+      if (e.lengthComputable) {
+        onProgress((e.loaded / e.total) * 100);
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status === 200) {
+        resolve(xhr.response);
+      } else {
+        const err = JSON.parse(xhr.responseText);
+        reject(new Error(err.error || '変換に失敗しました'));
+      }
+    });
+
+    xhr.addEventListener('error', () => reject(new Error('ネットワークエラー')));
+
+    const formData = new FormData();
+    formData.append('file', file);
+    xhr.open('POST', `${API_BASE}/convert`);
+    xhr.responseType = 'blob';
+    xhr.send(formData);
+  });
+}
+```
+
+### 開発環境の二重サーバー構成
+```bash
+# ターミナル1: Flask バックエンド（http://localhost:5000）
+docker-compose up
+
+# ターミナル2: Vite フロントエンド（http://localhost:5173）
+cd frontend && npm run dev
+```
+
+### 代替案の検討
+| ライブラリ | 採用しなかった理由 |
+|-----------|-------------------|
+| React + MUI | Svelteの方が軽量・コード量が少ない。ユーザー指定 |
+| Vue + Vuetify | ユーザー指定でSvelteが明示された |
+| SvelteKit | SSR不要のSPAのためVite+Svelteで十分。シンプルさを優先 |
+| Jinja2テンプレート（Flask内蔵） | 型安全性・コンポーネント分離・リアクティブUIが欠如 |
+
 ## 10. Webフレームワーク（Flask）
 
 ### 決定
