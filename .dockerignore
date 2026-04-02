@@ -1,0 +1,42 @@
+# Gitディレクトリ
+.git/
+.gitignore
+
+# Dockerファイル自体
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+
+# Node.js
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+htmlcov/
+.coverage
+.venv/
+venv/
+
+# ログ
+*.log
+
+# 環境変数
+.env*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# ドキュメント（ビルドに不要）
+docs/
+specs/
+README.md
+CHANGELOG.md
+
+# テスト（本番不要）
+tests/

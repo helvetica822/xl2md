@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  xl2md:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xl2md-app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - MAX_FILE_SIZE=52428800
+      - UPLOAD_DIR=/app/uploads
+      - OUTPUT_DIR=/app/outputs
+    command: python -m flask --app src.xl2md.web.app:create_app run --host 0.0.0.0 --port 5000
+
+  xl2md-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xl2md-cli
+    volumes:
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    entrypoint: ["xl2md"]
+    profiles:
+      - cli

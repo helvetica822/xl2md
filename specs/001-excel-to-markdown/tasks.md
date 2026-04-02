@@ -19,18 +19,18 @@
 
 **目的**: プロジェクト初期化と基本構造（Python + Svelte 両方）
 
-- [ ] T001 プロジェクトルートディレクトリ構造を作成（src/xl2md/, tests/, frontend/, docs/）
-- [ ] T002 Poetryで pyproject.toml を初期化（Python 3.11+、バージョン0.1.0、xl2md CLIエントリーポイント）
-- [ ] T003 [P] Pythonバックエンド依存関係を pyproject.toml に追加（markitdown, pandas 2.0+, openpyxl 3.1+, flask 3.0+, flask-cors 4.0+, click 8.1+）
-- [ ] T004 [P] 開発用依存関係を追加（pytest 7.4+, pytest-cov, black, flake8, mypy, tabulate）
-- [ ] T005 [P] .gitignore を作成（\_\_pycache\_\_, .venv, *.pyc, .pytest_cache, node_modules, dist, uploads/, outputs/）
-- [ ] T006 [P] Dockerfile を作成（python:3.11-slim、Poetry環境、Flaskポート5000公開、uploads/outputs ディレクトリ生成）
-- [ ] T007 [P] docker-compose.yml を作成（xl2md: ポート5000、volumes: src/, tests/, uploads/, outputs/、環境変数: FLASK_ENV, MAX_FILE_SIZE）
-- [ ] T008 [P] docker-compose.dev.yml を作成（ソースコードリアルタイムマウント、Flask --reload オプション）
-- [ ] T009 [P] フロントエンドを Vite + Svelte + TypeScript テンプレートで初期化（frontend/ ディレクトリ）
-- [ ] T010 [P] SMUIコンポーネントをインストール（frontend/ で npm install --save-dev @smui/button @smui/snackbar @smui/linear-progress @smui/card）
-- [ ] T011 [P] frontend/vite.config.ts を設定（プロキシ: /api → http://localhost:5000、VITE_API_URL 環境変数）
-- [ ] T012 [P] frontend/tsconfig.json を設定（strict: true、TypeScript 5.3+）
+- [X] T001 プロジェクトルートディレクトリ構造を作成（src/xl2md/, tests/, frontend/, docs/）
+- [X] T002 Poetryで pyproject.toml を初期化（Python 3.11+、バージョン0.1.0、xl2md CLIエントリーポイント）
+- [X] T003 [P] Pythonバックエンド依存関係を pyproject.toml に追加（markitdown, pandas 2.0+, openpyxl 3.1+, flask 3.0+, flask-cors 4.0+, click 8.1+）
+- [X] T004 [P] 開発用依存関係を追加（pytest 7.4+, pytest-cov, black, flake8, mypy, tabulate）
+- [X] T005 [P] .gitignore を作成（\_\_pycache\_\_, .venv, *.pyc, .pytest_cache, node_modules, dist, uploads/, outputs/）
+- [X] T006 [P] Dockerfile を作成（python:3.11-slim、Poetry環境、Flaskポート5000公開、uploads/outputs ディレクトリ生成）
+- [X] T007 [P] docker-compose.yml を作成（xl2md: ポート5000、volumes: src/, tests/, uploads/, outputs/、環境変数: FLASK_ENV, MAX_FILE_SIZE）
+- [X] T008 [P] docker-compose.dev.yml を作成（ソースコードリアルタイムマウント、Flask --reload オプション）
+- [X] T009 [P] フロントエンドを Vite + Svelte + TypeScript テンプレートで初期化（frontend/ ディレクトリ）
+- [X] T010 [P] SMUIコンポーネントをインストール（frontend/ で npm install --save-dev @smui/button @smui/snackbar @smui/linear-progress @smui/card）
+- [X] T011 [P] frontend/vite.config.ts を設定（プロキシ: /api → http://localhost:5000、VITE_API_URL 環境変数）
+- [X] T012 [P] frontend/tsconfig.json を設定（strict: true、TypeScript 5.3+）
 
 ---
 
@@ -40,17 +40,17 @@
 
 **⚠️ 重要**: このPhase完了までユーザーストーリー作業を開始不可
 
-- [ ] T013 src/xl2md/\_\_init\_\_.py を作成（パッケージ初期化、バージョンインポート）
-- [ ] T014 [P] src/xl2md/\_\_version\_\_.py を作成（\_\_version\_\_ = "0.1.0"）
-- [ ] T015 [P] src/xl2md/core/\_\_init\_\_.py を作成
-- [ ] T016 [P] src/xl2md/core/exceptions.py を作成（XL2MDError, FileNotFoundError, InvalidExcelFileError, FileSizeExceededError, ProtectedFileError, ConversionError の例外階層と日本語メッセージ）
-- [ ] T017 [P] tests/\_\_init\_\_.py とサブディレクトリ（contract/, integration/, unit/, performance/）を作成
-- [ ] T018 [P] tests/integration/fixtures/ ディレクトリを作成
-- [ ] T019 [P] pytest.ini を作成（testpaths=tests、カバレッジ設定 --cov=src/xl2md、--verbose）
-- [ ] T020 テスト用サンプルExcelファイルを作成 tests/integration/fixtures/simple.xlsx（単一シート、基本データ3列×10行）
-- [ ] T021 [P] テスト用サンプルExcelファイルを作成 tests/integration/fixtures/multi_sheet.xlsx（3シート、各シートに異なるデータ）
-- [ ] T022 [P] テスト用サンプルExcelファイルを作成 tests/integration/fixtures/with_whitespace.xlsx（過剰な空白行・空列を含む）
-- [ ] T023 [P] テスト用サンプルExcelファイルを作成 tests/integration/fixtures/large.xlsx（10シート・1000行、SC-001パフォーマンステスト用）
+- [X] T013 src/xl2md/\_\_init\_\_.py を作成（パッケージ初期化、バージョンインポート）
+- [X] T014 [P] src/xl2md/\_\_version\_\_.py を作成（\_\_version\_\_ = "0.1.0"）
+- [X] T015 [P] src/xl2md/core/\_\_init\_\_.py を作成
+- [X] T016 [P] src/xl2md/core/exceptions.py を作成（XL2MDError, FileNotFoundError, InvalidExcelFileError, FileSizeExceededError, ProtectedFileError, ConversionError の例外階層と日本語メッセージ）
+- [X] T017 [P] tests/\_\_init\_\_.py とサブディレクトリ（contract/, integration/, unit/, performance/）を作成
+- [X] T018 [P] tests/integration/fixtures/ ディレクトリを作成
+- [X] T019 [P] pytest.ini を作成（testpaths=tests、カバレッジ設定 --cov=src/xl2md、--verbose）
+- [X] T020 テスト用サンプルExcelファイルを作成 tests/integration/fixtures/simple.xlsx（単一シート、基本データ3列×10行）
+- [X] T021 [P] テスト用サンプルExcelファイルを作成 tests/integration/fixtures/multi_sheet.xlsx（3シート、各シートに異なるデータ）
+- [X] T022 [P] テスト用サンプルExcelファイルを作成 tests/integration/fixtures/with_whitespace.xlsx（過剰な空白行・空列を含む）
+- [X] T023 [P] テスト用サンプルExcelファイルを作成 tests/integration/fixtures/large.xlsx（10シート・1000行、SC-001パフォーマンステスト用）
 
 **チェックポイント**: 基盤準備完了 - ユーザーストーリー実装を並列開始可能
 
@@ -66,31 +66,31 @@
 
 > **重要**: これらのテストを最初に書き、実装前に失敗することを確認
 
-- [ ] T024 [P] [US1] コントラクトテスト tests/contract/test_core_api.py を作成（ExcelToMarkdownConverter の公開APIテスト: convert_file(), convert_string()）
-- [ ] T025 [P] [US1] コントラクトテスト tests/contract/test_cli_interface.py を作成（xl2md convert コマンドの引数、オプション、終了コードテスト）
-- [ ] T026 [P] [US1] 統合テスト tests/integration/test_excel_to_markdown.py を作成（simple.xlsx, multi_sheet.xlsx を使ったエンドツーエンド変換テスト）
-- [ ] T027 [P] [US1] ユニットテスト tests/unit/test_validator.py を作成（ファイル検証ロジック: 存在確認、サイズ、形式、保護）
-- [ ] T028 [P] [US1] ユニットテスト tests/unit/test_converter.py を作成（変換パイプラインのユニットテスト）
-- [ ] T029 [P] [US1] ユニットテスト tests/unit/test_cleaner.py を作成（WhitespaceCleaner の空白削除・正規化テスト）
+- [X] T024 [P] [US1] コントラクトテスト tests/contract/test_core_api.py を作成（ExcelToMarkdownConverter の公開APIテスト: convert_file(), convert_string()）
+- [X] T025 [P] [US1] コントラクトテスト tests/contract/test_cli_interface.py を作成（xl2md convert コマンドの引数、オプション、終了コードテスト）
+- [X] T026 [P] [US1] 統合テスト tests/integration/test_excel_to_markdown.py を作成（simple.xlsx, multi_sheet.xlsx を使ったエンドツーエンド変換テスト）
+- [X] T027 [P] [US1] ユニットテスト tests/unit/test_validator.py を作成（ファイル検証ロジック: 存在確認、サイズ、形式、保護）
+- [X] T028 [P] [US1] ユニットテスト tests/unit/test_converter.py を作成（変換パイプラインのユニットテスト）
+- [X] T029 [P] [US1] ユニットテスト tests/unit/test_cleaner.py を作成（WhitespaceCleaner の空白削除・正規化テスト）
 
 ### US1実装（TDD: Green）
 
-- [ ] T030 [P] [US1] src/xl2md/core/validator.py を実装（FileValidator: ファイル存在確認、50MBサイズチェック、.xlsx形式検証、パスワード保護検出）
-- [ ] T031 [P] [US1] src/xl2md/core/models.py を作成（data-model.md の定義に基づく: ExcelFile, Worksheet, Cell, CellDataType, MarkdownDocument, MarkdownSection, ConversionJob, ConversionPipeline, PipelineStage, ConversionStats dataclasses）
-- [ ] T032 [US1] src/xl2md/core/converter.py を実装（ExcelToMarkdownConverter クラス、Markitdownで基本変換、複数シート対応）
-- [ ] T033 [US1] src/xl2md/core/processor.py を実装（PandasProcessor クラス、DataFrame空白行・空列削除、tabulate でMarkdownテーブル生成）
-- [ ] T034 [US1] src/xl2md/core/cleaner.py を実装（WhitespaceCleaner クラス、連続空行圧縮、末尾空白正規化、Markdown特殊文字エスケープ）
-- [ ] T035 [US1] src/xl2md/core/converter.py にパイプラインロジックを統合（markitdown → pandas → cleaner の2段階フロー）
-- [ ] T036 [US1] src/xl2md/core/ 全モジュールにPythonロギング設定を追加（getLogger(__name__)、日本語ログメッセージ、DEBUG/INFO/WARN/ERROR）
-- [ ] T037 [US1] src/xl2md/cli/\_\_init\_\_.py を作成
-- [ ] T038 [US1] src/xl2md/cli/main.py を実装（Click CLI: xl2md convert コマンド、オプション: --output/-o, --verbose/-v, --json, --no-clean-whitespace, --max-empty-rows）
-- [ ] T039 [US1] pyproject.toml に CLIエントリーポイントを追加（[tool.poetry.scripts] xl2md = "xl2md.cli.main:cli"）
-- [ ] T040 [US1] T024-T029 のテストが全てパス（Green）することを確認
+- [X] T030 [P] [US1] src/xl2md/core/validator.py を実装（FileValidator: ファイル存在確認、50MBサイズチェック、.xlsx形式検証、パスワード保護検出）
+- [X] T031 [P] [US1] src/xl2md/core/models.py を作成（data-model.md の定義に基づく: ExcelFile, Worksheet, Cell, CellDataType, MarkdownDocument, MarkdownSection, ConversionJob, ConversionPipeline, PipelineStage, ConversionStats dataclasses）
+- [X] T032 [US1] src/xl2md/core/converter.py を実装（ExcelToMarkdownConverter クラス、Markitdownで基本変換、複数シート対応）
+- [X] T033 [US1] src/xl2md/core/processor.py を実装（PandasProcessor クラス、DataFrame空白行・空列削除、tabulate でMarkdownテーブル生成）
+- [X] T034 [US1] src/xl2md/core/cleaner.py を実装（WhitespaceCleaner クラス、連続空行圧縮、末尾空白正規化、Markdown特殊文字エスケープ）
+- [X] T035 [US1] src/xl2md/core/converter.py にパイプラインロジックを統合（markitdown → pandas → cleaner の2段階フロー）
+- [X] T036 [US1] src/xl2md/core/ 全モジュールにPythonロギング設定を追加（getLogger(__name__)、日本語ログメッセージ、DEBUG/INFO/WARN/ERROR）
+- [X] T037 [US1] src/xl2md/cli/\_\_init\_\_.py を作成
+- [X] T038 [US1] src/xl2md/cli/main.py を実装（Click CLI: xl2md convert コマンド、オプション: --output/-o, --verbose/-v, --json, --no-clean-whitespace, --max-empty-rows）
+- [X] T039 [US1] pyproject.toml に CLIエントリーポイントを追加（[tool.poetry.scripts] xl2md = "xl2md.cli.main:cli"）
+- [X] T040 [US1] T024-T029 のテストが全てパス（Green）することを確認
 
 ### US1リファクタリング（TDD: Refactor）
 
-- [ ] T041 [US1] コードレビュー: converter.py, processor.py, cleaner.py の重複コード削除・関数分割
-- [ ] T042 [US1] 型ヒント（Type hints）を src/xl2md/core/ 全関数・クラスに追加
+- [X] T041 [US1] コードレビュー: converter.py, processor.py, cleaner.py の重複コード削除・関数分割
+- [X] T042 [US1] 型ヒント（Type hints）を src/xl2md/core/ 全関数・クラスに追加
 
 **チェックポイント**: US1完全に機能し独立してテスト可能。CLIでExcel→Markdown変換が動作。MVPとしてデプロイ可能。
 
@@ -106,33 +106,33 @@
 
 ### US2テスト（TDD: Red）
 
-- [ ] T043 [P] [US2] コントラクトテスト tests/contract/test_web_api.py を作成（POST /api/convert のリクエスト/レスポンス形式、エラーコード、ヘッダー確認。contracts/api.yaml 準拠）
-- [ ] T044 [P] [US2] 統合テスト tests/integration/test_web_api.py を作成（Flaskテストクライアントで実際のファイルアップロード・ダウンロード・エラーハンドリングテスト）
+- [X] T043 [P] [US2] コントラクトテスト tests/contract/test_web_api.py を作成（POST /api/convert のリクエスト/レスポンス形式、エラーコード、ヘッダー確認。contracts/api.yaml 準拠）
+- [X] T044 [P] [US2] 統合テスト tests/integration/test_web_api.py を作成（Flaskテストクライアントで実際のファイルアップロード・ダウンロード・エラーハンドリングテスト）
 
 ### US2実装（Flaskバックエンド: TDD: Green）
 
-- [ ] T045 [P] [US2] src/xl2md/web/\_\_init\_\_.py を作成
-- [ ] T046 [P] [US2] src/xl2md/web/config.py を実装（Config基底クラス、DevelopmentConfig、ProductionConfig: MAX_CONTENT_LENGTH=50MB, UPLOAD_FOLDER, CORS設定）
-- [ ] T047 [P] [US2] src/xl2md/web/errors.py を実装（APIError例外階層、@app.errorhandler で JSON形式エラーレスポンス返却、エラーコード: NO_FILE_SELECTED, EMPTY_FILENAME, INVALID_FORMAT, FILE_TOO_LARGE, PROTECTED_FILE, CONVERSION_ERROR, INTERNAL_ERROR）
-- [ ] T048 [P] [US2] src/xl2md/web/api/\_\_init\_\_.py を作成（Flask Blueprint "api" 定義）
-- [ ] T049 [US2] src/xl2md/web/api/routes.py を実装（POST /api/convert: ファイルバリデーション → 変換 → Markdownダウンロード返却、GET /health: ステータスJSON返却。contracts/api.yaml 完全準拠）
-- [ ] T050 [US2] src/xl2md/web/app.py を実装（create_app() ファクトリ: Config適用、flask-cors設定（開発: localhost:5173許可）、Blueprintを/apiプレフィックスで登録）
-- [ ] T051 [US2] src/xl2md/cli/main.py に xl2md web サブコマンドを追加（Flask起動、--host, --port オプション）
+- [X] T045 [P] [US2] src/xl2md/web/\_\_init\_\_.py を作成
+- [X] T046 [P] [US2] src/xl2md/web/config.py を実装（Config基底クラス、DevelopmentConfig、ProductionConfig: MAX_CONTENT_LENGTH=50MB, UPLOAD_FOLDER, CORS設定）
+- [X] T047 [P] [US2] src/xl2md/web/errors.py を実装（APIError例外階層、@app.errorhandler で JSON形式エラーレスポンス返却、エラーコード: NO_FILE_SELECTED, EMPTY_FILENAME, INVALID_FORMAT, FILE_TOO_LARGE, PROTECTED_FILE, CONVERSION_ERROR, INTERNAL_ERROR）
+- [X] T048 [P] [US2] src/xl2md/web/api/\_\_init\_\_.py を作成（Flask Blueprint "api" 定義）
+- [X] T049 [US2] src/xl2md/web/api/routes.py を実装（POST /api/convert: ファイルバリデーション → 変換 → Markdownダウンロード返却、GET /health: ステータスJSON返却。contracts/api.yaml 完全準拠）
+- [X] T050 [US2] src/xl2md/web/app.py を実装（create_app() ファクトリ: Config適用、flask-cors設定（開発: localhost:5173許可）、Blueprintを/apiプレフィックスで登録）
+- [X] T051 [US2] src/xl2md/cli/main.py に xl2md web サブコマンドを追加（Flask起動、--host, --port オプション）
 
 ### US2実装（Svelteフロントエンド: TDD: Green）
 
-- [ ] T052 [P] [US2] frontend/src/lib/types.ts を作成（ErrorCode, APIError, HealthCheckResponse, UploadState 型定義。data-model.md のTypeScript型定義参照）
-- [ ] T053 [P] [US2] frontend/src/lib/api.ts を実装（convertExcel(): XHR使用、アップロード進捗コールバック対応、Blob返却。downloadBlob(): a要素クリックでファイルダウンロード）
-- [ ] T054 [P] [US2] frontend/src/components/FileUpload.svelte を実装（@smui/button、HTML5ドラッグ&ドロップ、クリックでファイル選択、.xlsxのみ受付、選択ファイル名表示）
-- [ ] T055 [P] [US2] frontend/src/components/ProgressBar.svelte を実装（@smui/linear-progress、アップロード進捗0-100%表示、変換中インジケーター）
-- [ ] T056 [P] [US2] frontend/src/components/Notification.svelte を実装（@smui/snackbar、成功メッセージ・エラーメッセージ表示、日本語メッセージ）
-- [ ] T057 [US2] frontend/src/App.svelte を実装（UploadState管理: idle → uploading → converting → completed/error、FileUpload/ProgressBar/Notification コンポーネント統合、api.ts経由でバックエンド呼び出し）
-- [ ] T058 [US2] T043-T044のテストが全てパス（Green）することを確認
+- [X] T052 [P] [US2] frontend/src/lib/types.ts を作成（ErrorCode, APIError, HealthCheckResponse, UploadState 型定義。data-model.md のTypeScript型定義参照）
+- [X] T053 [P] [US2] frontend/src/lib/api.ts を実装（convertExcel(): XHR使用、アップロード進捗コールバック対応、Blob返却。downloadBlob(): a要素クリックでファイルダウンロード）
+- [X] T054 [P] [US2] frontend/src/components/FileUpload.svelte を実装（@smui/button、HTML5ドラッグ&ドロップ、クリックでファイル選択、.xlsxのみ受付、選択ファイル名表示）
+- [X] T055 [P] [US2] frontend/src/components/ProgressBar.svelte を実装（@smui/linear-progress、アップロード進捗0-100%表示、変換中インジケーター）
+- [X] T056 [P] [US2] frontend/src/components/Notification.svelte を実装（@smui/snackbar、成功メッセージ・エラーメッセージ表示、日本語メッセージ）
+- [X] T057 [US2] frontend/src/App.svelte を実装（UploadState管理: idle → uploading → converting → completed/error、FileUpload/ProgressBar/Notification コンポーネント統合、api.ts経由でバックエンド呼び出し）
+- [X] T058 [US2] T043-T044のテストが全てパス（Green）することを確認
 
 ### US2リファクタリング（TDD: Refactor）
 
-- [ ] T059 [US2] src/xl2md/web/api/routes.py のファイルアップロードロジックをヘルパー関数に分割（バリデーション・変換・クリーンアップを分離）
-- [ ] T060 [US2] frontend/ のコンポーネントに TypeScript strict モード準拠の型アノテーションを追加・確認
+- [X] T059 [US2] src/xl2md/web/api/routes.py のファイルアップロードロジックをヘルパー関数に分割（バリデーション・変換・クリーンアップを分離）
+- [X] T060 [US2] frontend/ のコンポーネントに TypeScript strict モード準拠の型アノテーションを追加・確認
 
 **チェックポイント**: US2完全に機能し独立してテスト可能。非技術系ユーザーがブラウザ経由で変換可能。
 
@@ -148,24 +148,24 @@
 
 ### US3テスト（TDD: Red）
 
-- [ ] T061 [P] [US3] ユニットテスト tests/unit/test_cleaner_advanced.py を作成（結合セル処理、空白セル左詰め、連続空行2行以上→1行圧縮、Markdown特殊文字エスケープの詳細テスト）
-- [ ] T062 [P] [US3] 統合テスト tests/integration/test_whitespace_cleanup.py を作成（クリーンアップ前後のファイルサイズ比較、FR-005/FR-006/FR-007/FR-022/FR-023 検証）
-- [ ] T063 [P] [US3] tests/integration/fixtures/merged_cells.xlsx を作成（結合セルを含むExcelファイル）
-- [ ] T064 [P] [US3] tests/integration/fixtures/blank_cells.xlsx を作成（空白セルを含むExcelファイル）
+- [X] T061 [P] [US3] ユニットテスト tests/unit/test_cleaner_advanced.py を作成（結合セル処理、空白セル左詰め、連続空行2行以上→1行圧縮、Markdown特殊文字エスケープの詳細テスト）
+- [X] T062 [P] [US3] 統合テスト tests/integration/test_whitespace_cleanup.py を作成（クリーンアップ前後のファイルサイズ比較、FR-005/FR-006/FR-007/FR-022/FR-023 検証）
+- [X] T063 [P] [US3] tests/integration/fixtures/merged_cells.xlsx を作成（結合セルを含むExcelファイル）
+- [X] T064 [P] [US3] tests/integration/fixtures/blank_cells.xlsx を作成（空白セルを含むExcelファイル）
 
 ### US3実装（TDD: Green）
 
-- [ ] T065 [US3] src/xl2md/core/cleaner.py に結合セル処理ロジックを追加（FR-022: openpyxlの merged_cells を検出し、値のあるセルのみ保持、他は空白）
-- [ ] T066 [US3] src/xl2md/core/processor.py に空白セル左詰めロジックを追加（FR-023: 各行でdropnaして左詰め、pandasのapplyで処理）
-- [ ] T067 [US3] src/xl2md/core/cleaner.py に連続空行削除の閾値処理を追加（FR-005: 2行以上の連続空行を1行に圧縮、max_empty_rows パラメータ対応）
-- [ ] T068 [US3] src/xl2md/core/converter.py のパイプラインに高度なクリーンアップオプションを統合（FR-006: 末尾空列削除、FR-007: 複数スペース正規化）
-- [ ] T069 [US3] src/xl2md/cli/main.py に --aggressive-cleanup オプションを追加（デフォルト無効、有効時に高度なクリーンアップ実行）
-- [ ] T070 [US3] T061-T062のテストが全てパス（Green）することを確認
+- [X] T065 [US3] src/xl2md/core/cleaner.py に結合セル処理ロジックを追加（FR-022: openpyxlの merged_cells を検出し、値のあるセルのみ保持、他は空白）
+- [X] T066 [US3] src/xl2md/core/processor.py に空白セル左詰めロジックを追加（FR-023: 各行でdropnaして左詰め、pandasのapplyで処理）
+- [X] T067 [US3] src/xl2md/core/cleaner.py に連続空行削除の閾値処理を追加（FR-005: 2行以上の連続空行を1行に圧縮、max_empty_rows パラメータ対応）
+- [X] T068 [US3] src/xl2md/core/converter.py のパイプラインに高度なクリーンアップオプションを統合（FR-006: 末尾空列削除、FR-007: 複数スペース正規化）
+- [X] T069 [US3] src/xl2md/cli/main.py に --aggressive-cleanup オプションを追加（デフォルト無効、有効時に高度なクリーンアップ実行）
+- [X] T070 [US3] T061-T062のテストが全てパス（Green）することを確認
 
 ### US3リファクタリング（TDD: Refactor）
 
-- [ ] T071 [US3] src/xl2md/core/cleaner.py と src/xl2md/core/processor.py のクリーンアップロジックを整理（重複排除、処理の責務を明確化）
-- [ ] T072 [US3] ConversionStats にクリーンアップ統計を追加（empty_rows_removed, empty_cols_removed, merged_cells_processed を src/xl2md/core/models.py で更新）
+- [X] T071 [US3] src/xl2md/core/cleaner.py と src/xl2md/core/processor.py のクリーンアップロジックを整理（重複排除、処理の責務を明確化）
+- [X] T072 [US3] ConversionStats にクリーンアップ統計を追加（empty_rows_removed, empty_cols_removed, merged_cells_processed を src/xl2md/core/models.py で更新）
 
 **チェックポイント**: US3完全に機能。すべてのユーザーストーリーが独立してテスト可能かつ動作。
 
